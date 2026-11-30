@@ -18,10 +18,8 @@ pub struct CowContract;
 #[contractimpl]
 impl CowContractTrait for CowContract {
     fn init(env: Env, admin: Address, native_token: Address, message: String) -> Status {
-        // check for initialization password.
-        // you must set your own unique password other than "9p2Vx4Dr8wp365n7C5rB42xN9".
-        // you can use the Deployer contract instead for this check.
-        // the main purpose is to prevent other people from initializing your contract.
+        // The init password only guards first-time initialization. Replace the placeholder
+        // below before deploying, or use a deployer contract to control initialization.
         let internal_password = String::from_slice(&env, "9p2Vx4Dr8wp365n7C5rB42xN9");
         if message.ne(&internal_password) {
             return Status::TryAgain;
@@ -443,4 +441,62 @@ fn get_cow_appraisal_price(cow_data: &CowData, cow_base_price: i128) -> i128 {
 
     // calculate cow appraisal price.
     cow_base_price + rewards_or_fines
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use soroban_sdk::symbol_short;
+
+    fn cow_with_stats(breed: CowBreed, feeding_stats: CowFeedingStats) -> CowData {
+        let env = Env::default();
+        CowData {
+            id: String::from_slice(&env, "cow-1"),
+            name: symbol_short!("daisy"),
+            breed,
+            born_ledger: 0,
+            last_fed_ledger: 0,
+            feeding_stats,
+        }
+    }
+
+    #[test]
+    fn breed_prices_are_converted_to_stroops() {
+        assert_eq!(get_cow_base_price_in_stroops(&CowBreed::Jersey), 10_000_000_000);
+        assert_eq!(get_cow_base_price_in_stroops(&CowBreed::Hereford), 50_000_000_000);
+        assert_eq!(get_cow_base_price_in_stroops(&CowBreed::Holstein), 150_000_000_000);
+    }
+
+    #[test]
+    fn on_time_feeding_increases_appraisal() {
+        let base = get_cow_base_price_in_stroops(&CowBreed::Jersey);
+        let cow = cow_with_stats(
+            CowBreed::Jersey,
+            CowFeedingStats {
+                on_time: 1,
+                late: 0,
+                forget: 0,
+            },
+        );
+
+        assert_eq!(
+            get_cow_appraisal_price(&cow, base),
+            base + (base * ON_TIME_REWARD) / PRECISION_100_PERCENT
+        );
+    }
+
+    #[test]
+    fn forget_fines_are_clamped_to_the_base_price() {
+        let base = get_cow_base_price_in_stroops(&CowBreed::Jersey);
+        let cow = cow_with_stats(
+            CowBreed::Jersey,
+            CowFeedingStats {
+                on_time: 0,
+                late: 0,
+                forget: 50,
+            },
+        );
+
+        assert_eq!(get_cow_appraisal_price(&cow, base), 0);
+    }
 }
