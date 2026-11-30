@@ -65,8 +65,8 @@ clamped so a cow can never be worth less than zero.
 
 ## Prerequisites
 
-- Rust with the `wasm32-unknown-unknown` target (see [`rust-toolchain.toml`](rust-toolchain.toml)).
-- Soroban CLI matching the SDK version in [`Cargo.toml`](Cargo.toml).
+- Rust 1.85.1 with the `wasm32-unknown-unknown` target (pinned in [`rust-toolchain.toml`](rust-toolchain.toml)).
+- Soroban CLI compatible with the SDK version pinned in [`Cargo.toml`](Cargo.toml).
 - A funded Stellar account on the network you deploy to.
 
 ```shell
