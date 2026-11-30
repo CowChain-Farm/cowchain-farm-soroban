@@ -513,4 +513,29 @@ mod tests {
 
         assert_eq!(get_cow_appraisal_price(&cow, base), 0);
     }
+
+    #[test]
+    fn purchase_requires_funds_above_the_reserve() {
+        let price = get_cow_base_price_in_stroops(&CowBreed::Jersey);
+
+        assert_eq!(
+            affordable_balance_after_purchase(price + 15_000_001, price, 15_000_000),
+            Some(1)
+        );
+        assert_eq!(
+            affordable_balance_after_purchase(price + 15_000_000, price, 15_000_000),
+            Some(0)
+        );
+    }
+
+    #[test]
+    fn purchase_rejects_underflow_and_overflow() {
+        let price = get_cow_base_price_in_stroops(&CowBreed::Holstein);
+
+        assert_eq!(affordable_balance_after_purchase(price - 1, price, 0), None);
+        assert_eq!(
+            affordable_balance_after_purchase(i128::MIN, price, 15_000_000),
+            None
+        );
+    }
 }
