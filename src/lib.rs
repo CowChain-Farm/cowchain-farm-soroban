@@ -43,7 +43,7 @@ impl CowContractTrait for CowContract {
         // bump storage instance lifetime to 1 month
         env.storage()
             .instance()
-            .bump(LEDGER_AMOUNT_IN_1_MONTH, LEDGER_AMOUNT_IN_1_MONTH);
+            .extend_ttl(LEDGER_AMOUNT_IN_1_MONTH, LEDGER_AMOUNT_IN_1_MONTH);
         Status::Ok
     }
 
@@ -77,7 +77,7 @@ impl CowContractTrait for CowContract {
         admin.require_auth();
 
         // bump instance storage
-        env.storage().instance().bump(ledger_amount, ledger_amount);
+        env.storage().instance().extend_ttl(ledger_amount, ledger_amount);
         Status::Bumped
     }
 
@@ -186,11 +186,11 @@ impl CowContractTrait for CowContract {
         env.storage().persistent().set(&user, &cow_ownership_list);
         env.storage()
             .persistent()
-            .bump(&user, LEDGER_AMOUNT_IN_1_WEEK, LEDGER_AMOUNT_IN_1_WEEK);
+            .extend_ttl(&user, LEDGER_AMOUNT_IN_1_WEEK, LEDGER_AMOUNT_IN_1_WEEK);
 
         // save cow data & bump lifetime to 24 hours.
         env.storage().temporary().set(&cow_id, &new_cow_data);
-        env.storage().temporary().bump(
+        env.storage().temporary().extend_ttl(
             &cow_id,
             LEDGER_AMOUNT_IN_24_HOURS,
             LEDGER_AMOUNT_IN_24_HOURS,
@@ -263,7 +263,7 @@ impl CowContractTrait for CowContract {
         env.storage().persistent().set(&user, &cow_ownership_list);
         env.storage()
             .persistent()
-            .bump(&user, LEDGER_AMOUNT_IN_1_WEEK, LEDGER_AMOUNT_IN_1_WEEK);
+            .extend_ttl(&user, LEDGER_AMOUNT_IN_1_WEEK, LEDGER_AMOUNT_IN_1_WEEK);
 
         // remove cow data from storage.
         env.storage().temporary().remove(&cow_id);
@@ -358,7 +358,7 @@ impl CowContractTrait for CowContract {
 
         // save updated cow data & bump lifetime to 24 hours.
         env.storage().temporary().set(&cow_id, &cow_data);
-        env.storage().temporary().bump(
+        env.storage().temporary().extend_ttl(
             &cow_id,
             LEDGER_AMOUNT_IN_24_HOURS,
             LEDGER_AMOUNT_IN_24_HOURS,
@@ -367,7 +367,7 @@ impl CowContractTrait for CowContract {
         // bump user lifetime to 1 week.
         env.storage()
             .persistent()
-            .bump(&user, LEDGER_AMOUNT_IN_1_WEEK, LEDGER_AMOUNT_IN_1_WEEK);
+            .extend_ttl(&user, LEDGER_AMOUNT_IN_1_WEEK, LEDGER_AMOUNT_IN_1_WEEK);
 
         CowStatus {
             status: Status::Ok,
