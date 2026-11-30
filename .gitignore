@@ -1,4 +1,18 @@
+# Build artifacts
 /target
+
+# Local deployment config and secrets
 /local
+.env
+
+# Contracts do not publish a lockfile
 /Cargo.lock
+
+# Editors and OS
 .idea/
+.vscode/
+.DS_Store
+
+# Tooling output
+*.log
+coverage/
