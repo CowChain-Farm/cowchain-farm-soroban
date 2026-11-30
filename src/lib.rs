@@ -108,8 +108,15 @@ impl CowContractTrait for CowContract {
         let native_token: Address = env.storage().instance().get(&DataKey::NativeToken).unwrap();
         let native_token_client = token::Client::new(&env, &native_token);
 
-        // transfer native token from user to contract.
-        let donation_amount = amount * 10_000_000;
+        if amount <= 0 {
+            return Status::Fail;
+        }
+
+        // transfer native token from user to contract, rejecting amounts that overflow stroops.
+        let donation_amount = match amount.checked_mul(10_000_000) {
+            Some(value) => value,
+            None => return Status::Fail,
+        };
         native_token_client.transfer(&from, &env.current_contract_address(), &donation_amount);
 
         Status::Ok
