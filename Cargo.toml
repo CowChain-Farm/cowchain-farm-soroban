@@ -2,10 +2,15 @@
 name = "cowchain_farm"
 version = "0.1.2"
 edition = "2021"
-authors = ["Hasto <hastodevgo@gmail.com>"]
+authors = ["Hasto <hastodevgo@gmail.com>", "CowChain Farm contributors"]
+description = "Soroban smart contract for the Cowchain Farm cow-farming game"
+license = "MIT"
+repository = "https://github.com/CowChain-Farm/cowchain-farm-soroban"
+keywords = ["stellar", "soroban", "smart-contract", "game"]
+categories = ["wasm"]
 
 [lib]
-crate-type = ["cdylib"]
+crate-type = ["cdylib", "rlib"]
 
 [profile.release]
 opt-level = "z"
@@ -20,5 +25,5 @@ lto = true
 [dependencies]
 soroban-sdk = "20.0.0-rc1"
 
-[dev_dependencies]
+[dev-dependencies]
 soroban-sdk = { version = "20.0.0-rc1", features = ["testutils"] }
