@@ -115,3 +115,31 @@ impl CowFeedingStats {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn cow_status_reports_current_ledger() {
+        let env = Env::default();
+        let status = CowStatus::new(env.clone(), Status::Ok);
+
+        assert_eq!(status.status, Status::Ok);
+        assert_eq!(status.ledger, env.ledger().sequence());
+    }
+
+    #[test]
+    fn failed_results_use_empty_defaults() {
+        let env = Env::default();
+        let buy = BuyCowResult::default(env.clone(), Status::NotInitialized);
+        let sell = SellCowResult::default(env.clone(), Status::NotFound);
+        let appraisal = CowAppraisalResult::default(Status::NotFound);
+
+        assert_eq!(buy.status, Status::NotInitialized);
+        assert!(buy.ownership.is_empty());
+        assert_eq!(sell.status, Status::NotFound);
+        assert!(sell.ownership.is_empty());
+        assert_eq!(appraisal.price, 0);
+    }
+}
