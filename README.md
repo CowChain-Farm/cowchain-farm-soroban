@@ -1,310 +1,138 @@
-![Stellar](https://img.shields.io/badge/Stellar-7D00FF?style=for-the-badge&logo=Stellar&logoColor=white)
-![Rust](https://img.shields.io/badge/Rust-000000?style=for-the-badge&logo=rust&logoColor=white)
+# Cowchain Farm — Soroban contract
 
-<br>
+[![Stellar](https://img.shields.io/badge/Stellar-7D00FF?style=for-the-badge&logo=Stellar&logoColor=white)](https://stellar.org)
+[![Rust](https://img.shields.io/badge/Rust-000000?style=for-the-badge&logo=rust&logoColor=white)](https://www.rust-lang.org)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 <div align="center">
-<img src="cowchain_farm.png" alt="Cowchain" width="533">
-<p align="center">Smart contract-based Cow Farming web app built with Flutter and Soroban</p>
+  <img src="cowchain_farm.png" alt="Cowchain Farm" width="480">
+  <p>On-chain cow farming game written for the Stellar Soroban runtime.</p>
 </div>
 
-## About Cowchain Farm
+## Overview
 
-Cowchain Farm combines Rust-based smart contracts built with [Soroban](https://soroban.stellar.org) on Stellar
-blockchain, and a web app client to
-access the smart contracts functionality built with one of the most popular cross-platform
-frameworks, [Flutter](https://flutter.dev).
+This repository contains the smart contract behind Cowchain Farm. Players buy, feed and sell cows.
+A cow's value changes with feeding discipline: timely feeding increases the price, late feeding
+decreases it, and a cow that is not fed within a day expires from temporary storage.
 
-Cowchain Farm smart contract will cover several capabilities of Soroban that exist in
-the [Preview 10 release](https://soroban.stellar.org/docs/reference/releases), which include:
+The companion repositories in the [CowChain Farm organization](https://github.com/orgs/CowChain-Farm/repositories):
 
-1. Authentication and authorization
-2. Error handling
-3. Custom types
-4. Contract initialization
-5. Contract upgrading
-6. Payment transfer
-7. Data storage expiration
+| Repository | Purpose |
+| --- | --- |
+| `cowchain-farm-soroban` | This contract |
+| `CowChain_app` | Flutter client |
+| `CowChain_alert` | Event ingestion and push notifications |
 
-While the Cowchain Farm web app will cover the following:
+## Contract API
 
-1. Calling Soroban smart contract function using [Flutter Stellar SDK](https://pub.dev/packages/stellar_flutter_sdk)
-2. Communication with the [Freighter](https://www.freighter.app) browser extension
+| Function | Auth | Description |
+| --- | --- | --- |
+| `init(admin, native_token, message)` | admin | Initializes the contract. `message` must match the configured init password. |
+| `upgrade(new_wasm_hash)` | admin | Replaces the contract WASM. |
+| `bump_instance(ledger_amount)` | admin | Extends instance storage lifetime. |
+| `health_check()` | — | Returns the current ledger sequence. |
+| `open_donation(from, amount)` | donor | Transfers native tokens to the contract. |
+| `buy_cow(user, cow_name, cow_id, cow_breed)` | user | Purchases a cow and registers ownership. |
+| `sell_cow(user, cow_id)` | user | Appraises and sells an adult cow. |
+| `cow_appraisal(cow_id)` | — | Returns the current sale price. |
+| `feed_the_cow(user, cow_id)` | user | Updates feeding stats and refreshes storage TTL. |
+| `get_all_cow(user)` | user | Lists the user's living cows. |
 
-## Get Started
+### Breeds
 
-This article is specifically about the Soroban smart contract for Cowchain Farm. Discussion of the Cowchain Farm web app
-is in the [Cowchain Farm App repository](https://github.com/hasToDev/cowchain-farm-app).
+`Jersey`, `Limousin`, `Hallikar`, `Hereford`, `Holstein`, `Simmental`. Base prices are defined in
+[`src/constants.rs`](src/constants.rs) and are expressed in XLM, converted to stroops on chain.
 
-The Cowchain Farm smart contract in this repository was developed using `Rust version 1.73.0-nightly`
-and `Soroban CLI 20.0.0-rc1`
+### Feeding windows
 
-## Install Rust and Soroban CLI
+Assuming roughly five seconds per ledger:
 
-The first step you have to do is install Rust. You can follow the steps to install Rust in the following article:
+| Window | Ledgers | Effect on price |
+| --- | --- | --- |
+| Full | 0–4,320 | No action needed |
+| On time | 4,320–8,640 | +0.5% |
+| Late | 8,640–12,960 | +0.25% |
+| Forgotten | > 12,960 | −1% |
 
-- [Install Rust - Rust Programming Language](https://www.rust-lang.org/tools/install)
-- [Walkthrough: Installing Rust on Windows](https://www.alpharithms.com/installing-rust-on-windows-403718/)
-- [How To Install Rust on Ubuntu 20.04](https://www.digitalocean.com/community/tutorials/install-rust-on-ubuntu-linux)
+A cow expires after 17,280 ledgers (about 24 hours) without feeding. The total price adjustment is
+clamped so a cow can never be worth less than zero.
 
-Next we install Soroban CLI:
+### Storage
 
-```shell
-cargo install --locked --version 20.0.0-rc1 soroban-cli
-```
-
-Confirm that both Rust and Soroban CLI are installed by running `rustc --version` and `soroban --version`.
-
-You should receive a result that is more or less similar to:
-
-```text
-rustc 1.73.0-nightly (32303b219 2023-07-29)
-
-soroban 20.0.0-rc1 (7d3b4175b1970f76455b4789797c2edc5f79e432)    
-soroban-env 20.0.0-rc1 (f19ef13363a1e0cbff7b100c0599a1d63dea88a6)
-soroban-env interface version 85899345977                        
-stellar-xdr 20.0.0-rc1 (d5ce0c9e7aa83461773a6e81662067f35d39e4c1)
-xdr curr (9ac02641139e6717924fdad716f6e958d0168491)
-```
-
-## Clone, Build, and Deploy
-
-1. Clone the repository:
-    ```shell
-    git clone https://github.com/hasToDev/cowchain-farm-soroban.git
-    ```
-
-2. Build the contract:
-   ```shell
-   cargo build --target wasm32-unknown-unknown --release
-   ```
-
-3. Deploy the contract to Futurenet:
-   ```shell
-   soroban contract deploy \
-   --wasm target/wasm32-unknown-unknown/release/cowchain-farm-soroban.wasm \
-   --rpc-url https://rpc-futurenet.stellar.org:443 \
-   --network-passphrase 'Test SDF Future Network ; October 2022'
-   ```
-   After the deployment is complete, you will receive a **Contract Address**. Save that address to be used in calling
-   the contract functions.
-
-   The form of **Contract Address** will be similar
-   to `CB7UCV29SYKUFRZNEIMKVW5XKSJCGTMBCSJFN5OJ2SSXBTPRXO42XGT8`.<br><br>
-
-4. (optional) Install the contract to Futurenet:
-   ```shell
-   soroban contract install \
-   --wasm target/wasm32-unknown-unknown/release/cowchain-farm-soroban.wasm \
-   --rpc-url https://rpc-futurenet.stellar.org:443 \
-   --network-passphrase 'Test SDF Future Network ; October 2022'
-   ```
-   After the installation process is complete, you will receive a **Contract ID**.
-
-   The form of **Contract ID** will be similar
-   to `900c8b247d0acz41befcf6a441ebddf6f5pf5cKe10d79a5ef88Sa315665bf926`.<br>
-
-   <br>You can use this Contract ID as a **WASM Hash** argument that will be needed when using a contract deployer
-   or when you want to upgrade your current contract.
+- Contract instance: bumped at initialization and by `bump_instance`.
+- Ownership records: persistent storage, bumped for one week on cow activity.
+- Cow records: temporary storage, bumped for 24 hours on feeding.
 
 ## Prerequisites
 
-### Accounts
-
-Before calling Cowchain Farm smart contract function, make sure you have at least 2 **Stellar FUTURENET account**. You
-can create the account using Stellar
-Laboratory [here](https://laboratory.stellar.org/#account-creator?network=futurenet).
-
-The first account will be used as an administrator account, while the second account will be used as a user account.
-
-For example, we will use the two accounts below as administrator and user:
-
-| Description | ADMINISTRATOR                                            | 
-|-------------|----------------------------------------------------------|
-| Public Key  | GCMEOWWTRG6QD2S5F2V66CJTT7EG4MDPL7U523SGTLOHZPPUAJFGNIS6 |
-| Secret Key  | SBNESSDQWIDIO7NYDAHM2STHSVZPIIPM3OGT6PB56DL2EE4XXIHECYYP |
-
-| Description | USER                                                     | 
-|-------------|----------------------------------------------------------|
-| Public Key  | GCK2IJZ3XTVRZWX27YITE2DBIDSHDIVNIICLJ63P6XXFAFHVFFWS52UY |
-| Secret Key  | SDM6DSM6Y3KZ3AN5FW632FYRW3RND6K42LSMEKUGCIP6FPSBHL5RJFDE |
-
-### Initialization Password
-
-When we initialize this contract, we will need the initialization password, which we have previously hard-coded into the
-<u>init</u> function. You can find this password in the [lib.rs](src/lib.rs) file.
-
-**IMPORTANT:** Be sure to replace the password in the <u>init</u> function with your own before deploying.
-
-The primary purpose of using this password is to prevent others from initializing your contract. Instead, you can use
-the deployer contract. the tutorial is [here](https://soroban.stellar.org/docs/basic-tutorials/deployer).
-
-### Stellar Native Asset Contract Address
-
-When we initialize this contract, we will need the address of Stellar native asset token. You can find the address using
-Soroban CLI:
+- Rust with the `wasm32-unknown-unknown` target (see [`rust-toolchain.toml`](rust-toolchain.toml)).
+- Soroban CLI matching the SDK version in [`Cargo.toml`](Cargo.toml).
+- A funded Stellar account on the network you deploy to.
 
 ```shell
-soroban lab token id \
---asset native \
---rpc-url https://rpc-futurenet.stellar.org:443 \
---network-passphrase 'Test SDF Future Network ; October 2022'
+rustup target add wasm32-unknown-unknown
+cargo install --locked soroban-cli
 ```
 
-The Stellar native asset token contract address is `CB64D3G7SM2RTH6JSGG34DDTFTQ5CFDKVDZJZSODMCX4NJ2HV2KN7OHT`.
+Check your setup with `rustc --version`, `soroban --version` and
+`rustup target list --installed`.
 
-## Calling Smart Contract Function
+## Build and test
 
-1. Contract Initialization
-   <br> After deployment, the first function we should call is initialization.
-   <br> Required auth: <u>ADMIN account authorization</u>.
-   <br> Required arguments: <u>ADMIN account
-   address</u>, <u>native token address</u>, and <u>messsage</u> AKA <u>password</u>.
-   ```shell
-   soroban contract invoke \
-   --id CB7UCV29SYKUFRZNEIMKVW5XKSJCGTMBCSJFN5OJ2SSXBTPRXO42XGT8 \
-   --source SBNESSDQWIDIO7NYDAHM2STHSVZPIIPM3OGT6PB56DL2EE4XXIHECYYP \
-   --rpc-url https://rpc-futurenet.stellar.org:443 \
-   --network-passphrase 'Test SDF Future Network ; October 2022' \
-   --fee 12345678 \
-   -- \
-   init \
-   --admin GCMEOWWTRG6QD2S5F2V66CJTT7EG4MDPL7U523SGTLOHZPPUAJFGNIS6 \
-   --native_token CB64D3G7SM2RTH6JSGG34DDTFTQ5CFDKVDZJZSODMCX4NJ2HV2KN7OHT \
-   --message "kBfn7v17QdX4kD856bX2mBj1Y"
-   ```
-2. Contract Upgrade
-   <br> Required auth: <u>ADMIN account authorization</u>.
-   <br> Required arguments: <u>WASM Hash</u> from *soroban contract install*.
-   ```shell
-   soroban contract invoke \
-   --id CB7UCV29SYKUFRZNEIMKVW5XKSJCGTMBCSJFN5OJ2SSXBTPRXO42XGT8 \
-   --source SBNESSDQWIDIO7NYDAHM2STHSVZPIIPM3OGT6PB56DL2EE4XXIHECYYP \
-   --rpc-url https://rpc-futurenet.stellar.org:443 \
-   --network-passphrase 'Test SDF Future Network ; October 2022' \
-   --fee 12345678 \
-   -- \
-   upgrade \
-   --new_wasm_hash 900c8b247d0acz41befcf6a441ebddf6f5pf5cKe10d79a5ef88Sa315665bf926
-   ```
+```shell
+cargo fmt --all -- --check
+cargo test
+cargo build --target wasm32-unknown-unknown --release
+```
 
-3. Extend or Bump Contract Instance Storage Lifetime
-   <br> This will bump your contract instance storage lifetime to the N ledger after the current ledger sequence.
-   <br> Required arguments: <u>Ledger amount</u>.
-   ```shell
-   soroban contract invoke \
-   --id CB7UCV29SYKUFRZNEIMKVW5XKSJCGTMBCSJFN5OJ2SSXBTPRXO42XGT8 \
-   --rpc-url https://rpc-futurenet.stellar.org:443 \
-   --network-passphrase 'Test SDF Future Network ; October 2022' \
-   --fee 12345678 \
-   -- \
-   bump_instance \
-   --ledger_amount 1234
-   ```
+The release artifact is written to
+`target/wasm32-unknown-unknown/release/cowchain_farm.wasm`.
 
-4. Contract Health Check
-   ```shell
-   soroban contract invoke \
-   --id CB7UCV29SYKUFRZNEIMKVW5XKSJCGTMBCSJFN5OJ2SSXBTPRXO42XGT8 \
-   --rpc-url https://rpc-futurenet.stellar.org:443 \
-   --network-passphrase 'Test SDF Future Network ; October 2022' \
-   --fee 12345678 \
-   -- \
-   health_check
-   ```
+## Deploy
 
-5. Cow Purchase
-   <br> Required auth: <u>USER account authorization</u>.
-   <br> Required arguments: <u>USER account
-   address</u>, <u>cow name</u>, <u>cow id</u>, and <u>cow breed</u>.
-   ```shell
-   soroban contract invoke \
-   --id CB7UCV29SYKUFRZNEIMKVW5XKSJCGTMBCSJFN5OJ2SSXBTPRXO42XGT8 \
-   --source SDM6DSM6Y3KZ3AN5FW632FYRW3RND6K42LSMEKUGCIP6FPSBHL5RJFDE \
-   --rpc-url https://rpc-futurenet.stellar.org:443 \
-   --network-passphrase 'Test SDF Future Network ; October 2022' \
-   --fee 12345678 \
-   -- \
-   buy_cow \
-   --user GCK2IJZ3XTVRZWX27YITE2DBIDSHDIVNIICLJ63P6XXFAFHVFFWS52UY \
-   --cow_name supercattle \
-   --cow_id 8e6bbeyd144a4fjY753r80c286d781c7074fb371 \
-   --cow_breed 4
-   ```
+[`deploy.sh`](deploy.sh) builds and deploys the contract. Configure it with environment variables
+instead of editing the script:
 
-6. Cow Sale
-   <br> Required auth: <u>USER account authorization</u>.
-   <br> Required arguments: <u>USER account address</u>, and <u>cow id</u>.
-   ```shell
-   soroban contract invoke \
-   --id CB7UCV29SYKUFRZNEIMKVW5XKSJCGTMBCSJFN5OJ2SSXBTPRXO42XGT8 \
-   --source SDM6DSM6Y3KZ3AN5FW632FYRW3RND6K42LSMEKUGCIP6FPSBHL5RJFDE \
-   --rpc-url https://rpc-futurenet.stellar.org:443 \
-   --network-passphrase 'Test SDF Future Network ; October 2022' \
-   --fee 12345678 \
-   -- \
-   sell_cow \
-   --user GCK2IJZ3XTVRZWX27YITE2DBIDSHDIVNIICLJ63P6XXFAFHVFFWS52UY \
-   --cow_id 8e6bbeyd144a4fjY753r80c286d781c7074fb371
-   ```
+```shell
+export SOROBAN_ACCOUNT=<your-named-cli-account>
+export SOROBAN_RPC_URL=<rpc-endpoint>
+export SOROBAN_NETWORK_PASSPHRASE=<network-passphrase>
+./deploy.sh
+```
 
-7. Cow Price Appraisal
-   <br> Required arguments: <u>cow id</u>.
-   ```shell
-   soroban contract invoke \
-   --id CB7UCV29SYKUFRZNEIMKVW5XKSJCGTMBCSJFN5OJ2SSXBTPRXO42XGT8 \
-   --rpc-url https://rpc-futurenet.stellar.org:443 \
-   --network-passphrase 'Test SDF Future Network ; October 2022' \
-   --fee 12345678 \
-   -- \
-   cow_appraisal \
-   --cow_id 8e6bbeyd144a4fjY753r80c286d781c7074fb371
-   ```
+The script prints the deployed contract address. Store it and pass it to the client and the
+notification service.
 
-8. Cow Feeding
-   <br> Required arguments: <u>USER account address</u>, and <u>cow id</u>.
-   ```shell
-   soroban contract invoke \
-   --id CB7UCV29SYKUFRZNEIMKVW5XKSJCGTMBCSJFN5OJ2SSXBTPRXO42XGT8 \
-   --rpc-url https://rpc-futurenet.stellar.org:443 \
-   --network-passphrase 'Test SDF Future Network ; October 2022' \
-   --fee 12345678 \
-   -- \
-   feed_the_cow \
-   --user GCK2IJZ3XTVRZWX27YITE2DBIDSHDIVNIICLJ63P6XXFAFHVFFWS52UY \
-   --cow_id 8e6bbeyd144a4fjY753r80c286d781c7074fb371
-   ```
+## Initialize
 
-9. Retrieve All User's Cow Data
-   <br> Required auth: <u>USER account authorization</u>.
-   <br> Required arguments: <u>USER account address</u>.
-   ```shell
-   soroban contract invoke \
-   --id CB7UCV29SYKUFRZNEIMKVW5XKSJCGTMBCSJFN5OJ2SSXBTPRXO42XGT8 \
-   --source SDM6DSM6Y3KZ3AN5FW632FYRW3RND6K42LSMEKUGCIP6FPSBHL5RJFDE \
-   --rpc-url https://rpc-futurenet.stellar.org:443 \
-   --network-passphrase 'Test SDF Future Network ; October 2022' \
-   --fee 12345678 \
-   -- \
-   get_all_cow \
-   --user GCK2IJZ3XTVRZWX27YITE2DBIDSHDIVNIICLJ63P6XXFAFHVFFWS52UY
-   ```
+Before the first call, replace the placeholder init password in
+[`src/lib.rs`](src/lib.rs) with a value only you know, or use a deployer contract. The password
+only guards initialization; it is not an admin credential.
 
-## State Expiration
+```shell
+soroban contract invoke \
+  --id <contract-address> \
+  --source <admin-secret> \
+  --rpc-url "$SOROBAN_RPC_URL" \
+  --network-passphrase "$SOROBAN_NETWORK_PASSPHRASE" \
+  -- \
+  init \
+  --admin <admin-public-key> \
+  --native_token <native-asset-contract-id> \
+  --message "<your-init-password>"
+```
 
-The Cowchain Farm contract, upon initialization, will have its INSTANCE storage lifetime bumped to 50 weeks.
+> Never commit real secret keys. Use environment variables or a local, ignored file.
 
-User registration data has 1 week of lifetime in PERSISTENT storage, and it will be bumped every time
-function **buy_cow**, **sell_cow**, and **feed_the_cow** is called.
+## Security
 
-While each cow only has 24 hours of lifetime in TEMPORARY storage. It must be bumped by calling the **feed_the_cow**
-function before the time is up. Otherwise, the data will be lost.
+This contract is unaudited and targets an early Soroban SDK. Do not use it with real funds without
+a security review. See [SECURITY.md](SECURITY.md) for reporting instructions.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Changes are summarized in [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 
-The Cowchain Farm is distributed under an MIT license. See the [LICENSE](LICENSE) for more information.
-
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-
-## Contact
-
-[Hasto](https://github.com/hasToDev) - [@HasToDev](https://twitter.com/HasToDev)
+Distributed under the [MIT License](LICENSE).
