@@ -1,3 +1,8 @@
+//! Public entry points of the Cowchain Farm contract.
+//!
+//! Functions that move funds or mutate contract state require authorization from the relevant
+//! address. Read-only helpers are intentionally unauthenticated.
+
 use soroban_sdk::{Address, BytesN, Env, String, Symbol};
 
 use crate::enums::*;
