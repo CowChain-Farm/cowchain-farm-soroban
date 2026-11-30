@@ -5,9 +5,6 @@
 /local
 .env
 
-# Contracts do not publish a lockfile
-/Cargo.lock
-
 # Editors and OS
 .idea/
 .vscode/
