@@ -146,12 +146,15 @@ impl CowContractTrait for CowContract {
         // get cow price based on their breed (the price will be in stroops unit).
         let cow_price_in_stroops: i128 = get_cow_base_price_in_stroops(&cow_breed);
 
-        // find out the approximate user balance after transaction.
-        let user_balance_after_tx: i128 =
-            user_native_token_balance - minimum_user_balance - cow_price_in_stroops.clone();
-
-        // cancel the transaction if user balance after transaction equal or less than zero.
-        if user_balance_after_tx <= 0 {
+        // cancel the transaction unless the user keeps more than the reserve after payment.
+        if affordable_balance_after_purchase(
+            user_native_token_balance,
+            cow_price_in_stroops,
+            minimum_user_balance,
+        )
+        .unwrap_or(i128::MIN)
+            <= 0
+        {
             return BuyCowResult::default(env, Status::InsufficientFund);
         }
 
@@ -407,6 +410,10 @@ impl CowContractTrait for CowContract {
             data: cow_data_list,
         }
     }
+}
+
+fn affordable_balance_after_purchase(balance: i128, price: i128, minimum: i128) -> Option<i128> {
+    balance.checked_sub(minimum)?.checked_sub(price)
 }
 
 fn get_cow_base_price_in_stroops(breed: &CowBreed) -> i128 {
