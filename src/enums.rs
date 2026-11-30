@@ -1,3 +1,5 @@
+//! Contract data keys, status values and cow breeds.
+
 use soroban_sdk::contracttype;
 
 #[contracttype]
