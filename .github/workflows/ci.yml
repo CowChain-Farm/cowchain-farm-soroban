@@ -21,8 +21,8 @@ jobs:
       - name: Check formatting
         run: cargo fmt --all -- --check
       - name: Lint
-        run: cargo clippy --target wasm32-unknown-unknown -- -D warnings
+        run: cargo clippy --locked --target wasm32-unknown-unknown -- -D warnings
       - name: Test
-        run: cargo test
+        run: cargo test --locked
       - name: Build WASM
-        run: cargo build --target wasm32-unknown-unknown --release
+        run: cargo build --locked --target wasm32-unknown-unknown --release
