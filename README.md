@@ -64,6 +64,16 @@ clamped so a cow can never be worth less than zero.
 - Ownership records: persistent storage, bumped for one week on cow activity.
 - Cow records: temporary storage, bumped for 24 hours on feeding.
 
+## Project structure
+
+```text
+src/lib.rs         Contract entry points, pricing helpers and unit tests
+src/interface.rs   Public trait implemented by the contract
+src/types.rs       Return types and cow data structures
+src/enums.rs       Storage keys, status codes and cow breeds
+src/constants.rs   Timing, pricing and initialization constants
+```
+
 ## Prerequisites
 
 - Rust 1.85.1 with the `wasm32-unknown-unknown` target (pinned in [`rust-toolchain.toml`](rust-toolchain.toml)).
