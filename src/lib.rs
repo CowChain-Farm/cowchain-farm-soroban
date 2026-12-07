@@ -145,10 +145,8 @@ impl CowContractTrait for CowContract {
         // get user balance.
         let user_native_token_balance: i128 = native_token_client.balance(&user);
 
-        // here we set a rule that the user must have a minimum balance of 1.5 XLM.
-        // 1 XLM for Stellar network minimum requirement + 0.5 XLM (or more) for operation expenses.
-        // 1.5 XLM is equal to 15_000_000 stroops
-        let minimum_user_balance: i128 = 15_000_000;
+        // The user must keep the network reserve plus a small buffer after paying for a cow.
+        let minimum_user_balance: i128 = MINIMUM_USER_BALANCE_STROOPS;
 
         // get cow price based on their breed (the price will be in stroops unit).
         let cow_price_in_stroops: i128 = get_cow_base_price_in_stroops(&cow_breed);

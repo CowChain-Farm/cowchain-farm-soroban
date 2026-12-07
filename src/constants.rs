@@ -6,6 +6,11 @@
 /// Number of stroops in one XLM.
 pub const STROOPS_PER_XLM: i128 = 10_000_000;
 
+/// Minimum native token balance a player must retain after buying a cow.
+///
+/// 1.5 XLM: the Stellar account reserve (1 XLM) plus a buffer for operation fees (0.5 XLM).
+pub const MINIMUM_USER_BALANCE_STROOPS: i128 = 15_000_000;
+
 // Ledger approximate number for certain period.
 // Assuming ledger closed time is 5 seconds/ledger.
 //
