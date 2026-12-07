@@ -113,7 +113,7 @@ impl CowContractTrait for CowContract {
         }
 
         // transfer native token from user to contract, rejecting amounts that overflow stroops.
-        let donation_amount = match amount.checked_mul(10_000_000) {
+        let donation_amount = match amount.checked_mul(STROOPS_PER_XLM) {
             Some(value) => value,
             None => return Status::Fail,
         };
