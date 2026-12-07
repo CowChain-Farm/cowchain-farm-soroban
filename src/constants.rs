@@ -6,6 +6,11 @@
 /// Number of stroops in one XLM.
 pub const STROOPS_PER_XLM: i128 = 10_000_000;
 
+/// Placeholder password that guards first-time initialization.
+///
+/// Replace this value before deploying, or deploy behind a contract that controls initialization.
+pub const INIT_PASSWORD: &str = "9p2Vx4Dr8wp365n7C5rB42xN9";
+
 /// Minimum native token balance a player must retain after buying a cow.
 ///
 /// 1.5 XLM: the Stellar account reserve (1 XLM) plus a buffer for operation fees (0.5 XLM).
