@@ -577,4 +577,23 @@ mod tests {
             base + (base * LATE_REWARD) / PRECISION_100_PERCENT
         );
     }
+
+    #[test]
+    fn combined_feeding_stats_are_summed() {
+        let base = get_cow_base_price_in_stroops(&CowBreed::Hereford);
+        let cow = cow_with_stats(
+            CowBreed::Hereford,
+            CowFeedingStats {
+                on_time: 2,
+                late: 1,
+                forget: 1,
+            },
+        );
+        let multiplier = (2 * ON_TIME_REWARD) + LATE_REWARD - FORGET_FINE;
+
+        assert_eq!(
+            get_cow_appraisal_price(&cow, base),
+            base + (base * multiplier) / PRECISION_100_PERCENT
+        );
+    }
 }
