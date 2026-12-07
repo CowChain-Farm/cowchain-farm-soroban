@@ -99,6 +99,10 @@ cargo build --target wasm32-unknown-unknown --release
 The release artifact is written to
 `target/wasm32-unknown-unknown/release/cowchain_farm.wasm`.
 
+Unit tests live next to their subjects: pricing and feeding arithmetic are covered in
+[`src/lib.rs`](src/lib.rs), and default-value behavior in [`src/types.rs`](src/types.rs). CI runs
+the same commands on every push and pull request.
+
 ## Deploy
 
 [`deploy.sh`](deploy.sh) builds and deploys the contract. Configure it with environment variables
