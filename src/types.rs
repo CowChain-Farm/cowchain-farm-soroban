@@ -88,7 +88,7 @@ pub struct CowData {
 impl CowData {
     pub fn default(env: Env) -> Self {
         Self {
-            id: String::from_slice(&env, ""),
+            id: String::from_str(&env, ""),
             name: symbol_short!(""),
             breed: CowBreed::Jersey,
             born_ledger: 0,
