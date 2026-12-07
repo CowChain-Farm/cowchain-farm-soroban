@@ -2,6 +2,7 @@
 
 [![Stellar](https://img.shields.io/badge/Stellar-7D00FF?style=for-the-badge&logo=Stellar&logoColor=white)](https://stellar.org)
 [![Rust](https://img.shields.io/badge/Rust-000000?style=for-the-badge&logo=rust&logoColor=white)](https://www.rust-lang.org)
+[![CI](https://github.com/CowChain-Farm/cowchain-farm-soroban/actions/workflows/ci.yml/badge.svg)](https://github.com/CowChain-Farm/cowchain-farm-soroban/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 <div align="center">
