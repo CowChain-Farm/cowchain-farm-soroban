@@ -16,6 +16,8 @@ jobs:
           toolchain: '1.85.1'
           targets: wasm32-unknown-unknown
           components: rustfmt, clippy
+      - name: Cache cargo registry and build artifacts
+        uses: Swatinem/rust-cache@v2
       - name: Check formatting
         run: cargo fmt --all -- --check
       - name: Lint
