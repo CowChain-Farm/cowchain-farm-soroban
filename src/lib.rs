@@ -434,10 +434,8 @@ fn get_cow_base_price_in_stroops(breed: &CowBreed) -> i128 {
         CowBreed::Simmental => SIMMENTAL_PRICE,
     };
 
-    // we need to convert the price from XLM to stroops unit.
-    // this is because Soroban uses the smallest unit for its operation.
-    // convert price to stroops unit by multiplying XLM unit with 10 million.
-    cow_price_in_native_token * 10_000_000
+    // Soroban operates on stroops, the smallest unit of the native token.
+    cow_price_in_native_token * STROOPS_PER_XLM
 }
 
 fn get_cow_appraisal_price(cow_data: &CowData, cow_base_price: i128) -> i128 {
