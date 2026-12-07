@@ -515,11 +515,19 @@ mod tests {
         let price = get_cow_base_price_in_stroops(&CowBreed::Jersey);
 
         assert_eq!(
-            affordable_balance_after_purchase(price + 15_000_001, price, 15_000_000),
+            affordable_balance_after_purchase(
+                price + MINIMUM_USER_BALANCE_STROOPS + 1,
+                price,
+                MINIMUM_USER_BALANCE_STROOPS,
+            ),
             Some(1)
         );
         assert_eq!(
-            affordable_balance_after_purchase(price + 15_000_000, price, 15_000_000),
+            affordable_balance_after_purchase(
+                price + MINIMUM_USER_BALANCE_STROOPS,
+                price,
+                MINIMUM_USER_BALANCE_STROOPS,
+            ),
             Some(0)
         );
     }
@@ -530,7 +538,7 @@ mod tests {
 
         assert_eq!(affordable_balance_after_purchase(price - 1, price, 0), None);
         assert_eq!(
-            affordable_balance_after_purchase(i128::MIN, price, 15_000_000),
+            affordable_balance_after_purchase(i128::MIN, price, MINIMUM_USER_BALANCE_STROOPS),
             None
         );
     }
