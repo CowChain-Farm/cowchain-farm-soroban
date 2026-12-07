@@ -268,7 +268,12 @@ impl CowContractTrait for CowContract {
 
         // get ownership list and remove Cow ID.
         let mut cow_ownership_list: Vec<String> = env.storage().persistent().get(&user).unwrap();
-        let index = cow_ownership_list.first_index_of(&cow_id).unwrap();
+        let index = match cow_ownership_list.first_index_of(&cow_id) {
+            Some(index) => index,
+            // The cow record exists but is not listed under this owner, so refuse the sale
+            // instead of panicking on a missing index.
+            None => return SellCowResult::default(env, Status::MissingOwnership),
+        };
         cow_ownership_list.remove_unchecked(index);
 
         // save new ownership data & bump lifetime to 1 week.
