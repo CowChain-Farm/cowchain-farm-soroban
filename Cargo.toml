@@ -2,6 +2,7 @@
 name = "cowchain_farm"
 version = "0.1.2"
 edition = "2021"
+rust-version = "1.85"
 authors = ["Hasto <hastodevgo@gmail.com>", "CowChain Farm contributors"]
 description = "Soroban smart contract for the Cowchain Farm cow-farming game"
 license = "MIT"
