@@ -559,4 +559,22 @@ mod tests {
             None
         );
     }
+
+    #[test]
+    fn late_feeding_adds_a_smaller_reward() {
+        let base = get_cow_base_price_in_stroops(&CowBreed::Limousin);
+        let cow = cow_with_stats(
+            CowBreed::Limousin,
+            CowFeedingStats {
+                on_time: 0,
+                late: 1,
+                forget: 0,
+            },
+        );
+
+        assert_eq!(
+            get_cow_appraisal_price(&cow, base),
+            base + (base * LATE_REWARD) / PRECISION_100_PERCENT
+        );
+    }
 }
