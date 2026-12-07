@@ -604,4 +604,23 @@ mod tests {
 
         assert_eq!(get_cow_appraisal_price(&cow, base), base);
     }
+
+    #[test]
+    fn every_breed_price_matches_its_constant() {
+        let breeds = [
+            (CowBreed::Jersey, JERSEY_PRICE),
+            (CowBreed::Limousin, LIMOUSIN_PRICE),
+            (CowBreed::Hallikar, HALLIKAR_PRICE),
+            (CowBreed::Hereford, HEREFORD_PRICE),
+            (CowBreed::Holstein, HOLSTEIN_PRICE),
+            (CowBreed::Simmental, SIMMENTAL_PRICE),
+        ];
+
+        for (breed, price) in breeds {
+            assert_eq!(
+                get_cow_base_price_in_stroops(&breed),
+                price * STROOPS_PER_XLM
+            );
+        }
+    }
 }
