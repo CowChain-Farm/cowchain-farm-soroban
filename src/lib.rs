@@ -515,16 +515,25 @@ mod tests {
     #[test]
     fn forget_fines_are_clamped_to_the_base_price() {
         let base = get_cow_base_price_in_stroops(&CowBreed::Jersey);
-        let cow = cow_with_stats(
+        let fully_fined = cow_with_stats(
             CowBreed::Jersey,
             CowFeedingStats {
                 on_time: 0,
                 late: 0,
-                forget: 50,
+                forget: 100,
+            },
+        );
+        let over_fined = cow_with_stats(
+            CowBreed::Jersey,
+            CowFeedingStats {
+                on_time: 0,
+                late: 0,
+                forget: 200,
             },
         );
 
-        assert_eq!(get_cow_appraisal_price(&cow, base), 0);
+        assert_eq!(get_cow_appraisal_price(&fully_fined, base), 0);
+        assert_eq!(get_cow_appraisal_price(&over_fined, base), 0);
     }
 
     #[test]
@@ -550,10 +559,16 @@ mod tests {
     }
 
     #[test]
-    fn purchase_rejects_underflow_and_overflow() {
+    fn purchase_reports_negative_balances_and_underflow() {
         let price = get_cow_base_price_in_stroops(&CowBreed::Holstein);
 
-        assert_eq!(affordable_balance_after_purchase(price - 1, price, 0), None);
+        // A shortfall is reported as a negative balance and rejected by the caller.
+        assert_eq!(
+            affordable_balance_after_purchase(price - 1, price, 0),
+            Some(-1)
+        );
+        // Arithmetic that would wrap returns None instead of a bogus balance.
+        assert_eq!(affordable_balance_after_purchase(i128::MIN, price, 0), None);
         assert_eq!(
             affordable_balance_after_purchase(i128::MIN, price, MINIMUM_USER_BALANCE_STROOPS),
             None
