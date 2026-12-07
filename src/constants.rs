@@ -3,6 +3,9 @@
 //! Ledger counts assume a five second close time. Values expressed in XLM are converted to
 //! stroops (1 XLM = 10_000_000 stroops) at the point of use.
 
+/// Number of stroops in one XLM.
+pub const STROOPS_PER_XLM: i128 = 10_000_000;
+
 // Ledger approximate number for certain period.
 // Assuming ledger closed time is 5 seconds/ledger.
 //
