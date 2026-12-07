@@ -20,7 +20,7 @@ impl CowContractTrait for CowContract {
     fn init(env: Env, admin: Address, native_token: Address, message: String) -> Status {
         // The init password only guards first-time initialization. Replace the placeholder
         // below before deploying, or use a deployer contract to control initialization.
-        let internal_password = String::from_slice(&env, "9p2Vx4Dr8wp365n7C5rB42xN9");
+        let internal_password = String::from_str(&env, "9p2Vx4Dr8wp365n7C5rB42xN9");
         if message.ne(&internal_password) {
             return Status::TryAgain;
         }
