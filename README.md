@@ -106,9 +106,9 @@ notification service.
 
 ## Initialize
 
-Before the first call, replace the placeholder init password in
-[`src/lib.rs`](src/lib.rs) with a value only you know, or use a deployer contract. The password
-only guards initialization; it is not an admin credential.
+Before the first call, replace `INIT_PASSWORD` in [`src/constants.rs`](src/constants.rs) with a
+value only you know, or use a deployer contract. The password only guards initialization; it is
+not an admin credential.
 
 ```shell
 soroban contract invoke \
