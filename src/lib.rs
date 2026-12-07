@@ -77,7 +77,9 @@ impl CowContractTrait for CowContract {
         admin.require_auth();
 
         // bump instance storage
-        env.storage().instance().extend_ttl(ledger_amount, ledger_amount);
+        env.storage()
+            .instance()
+            .extend_ttl(ledger_amount, ledger_amount);
         Status::Bumped
     }
 
@@ -192,9 +194,11 @@ impl CowContractTrait for CowContract {
         // save ownership data & bump lifetime to 1 week.
         cow_ownership_list.push_back(cow_id.clone());
         env.storage().persistent().set(&user, &cow_ownership_list);
-        env.storage()
-            .persistent()
-            .extend_ttl(&user, LEDGER_AMOUNT_IN_1_WEEK, LEDGER_AMOUNT_IN_1_WEEK);
+        env.storage().persistent().extend_ttl(
+            &user,
+            LEDGER_AMOUNT_IN_1_WEEK,
+            LEDGER_AMOUNT_IN_1_WEEK,
+        );
 
         // save cow data & bump lifetime to 24 hours.
         env.storage().temporary().set(&cow_id, &new_cow_data);
@@ -269,9 +273,11 @@ impl CowContractTrait for CowContract {
 
         // save new ownership data & bump lifetime to 1 week.
         env.storage().persistent().set(&user, &cow_ownership_list);
-        env.storage()
-            .persistent()
-            .extend_ttl(&user, LEDGER_AMOUNT_IN_1_WEEK, LEDGER_AMOUNT_IN_1_WEEK);
+        env.storage().persistent().extend_ttl(
+            &user,
+            LEDGER_AMOUNT_IN_1_WEEK,
+            LEDGER_AMOUNT_IN_1_WEEK,
+        );
 
         // remove cow data from storage.
         env.storage().temporary().remove(&cow_id);
@@ -373,9 +379,11 @@ impl CowContractTrait for CowContract {
         );
 
         // bump user lifetime to 1 week.
-        env.storage()
-            .persistent()
-            .extend_ttl(&user, LEDGER_AMOUNT_IN_1_WEEK, LEDGER_AMOUNT_IN_1_WEEK);
+        env.storage().persistent().extend_ttl(
+            &user,
+            LEDGER_AMOUNT_IN_1_WEEK,
+            LEDGER_AMOUNT_IN_1_WEEK,
+        );
 
         CowStatus {
             status: Status::Ok,
@@ -472,9 +480,18 @@ mod tests {
 
     #[test]
     fn breed_prices_are_converted_to_stroops() {
-        assert_eq!(get_cow_base_price_in_stroops(&CowBreed::Jersey), 10_000_000_000);
-        assert_eq!(get_cow_base_price_in_stroops(&CowBreed::Hereford), 50_000_000_000);
-        assert_eq!(get_cow_base_price_in_stroops(&CowBreed::Holstein), 150_000_000_000);
+        assert_eq!(
+            get_cow_base_price_in_stroops(&CowBreed::Jersey),
+            10_000_000_000
+        );
+        assert_eq!(
+            get_cow_base_price_in_stroops(&CowBreed::Hereford),
+            50_000_000_000
+        );
+        assert_eq!(
+            get_cow_base_price_in_stroops(&CowBreed::Holstein),
+            150_000_000_000
+        );
     }
 
     #[test]
