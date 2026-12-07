@@ -16,6 +16,15 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Changed
 
 - Deployment settings are supplied through environment variables instead of being hard-coded.
+- Named the stroops conversion, minimum reserve and initialization password constants.
+- Replaced deprecated `String::from_slice` calls with `String::from_str`.
+
+### Fixed
+
+- `sell_cow` returns `MissingOwnership` instead of panicking when a cow id is absent from the
+  ownership list.
+- Realigned `derive_arbitrary` with the pinned `arbitrary` crate so the test suite compiles.
+- Corrected the appraisal clamp and purchase shortfall unit tests.
 
 ## [0.1.2] - 2026-11-27
 
