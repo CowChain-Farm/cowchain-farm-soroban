@@ -461,7 +461,7 @@ mod tests {
     fn cow_with_stats(breed: CowBreed, feeding_stats: CowFeedingStats) -> CowData {
         let env = Env::default();
         CowData {
-            id: String::from_slice(&env, "cow-1"),
+            id: String::from_str(&env, "cow-1"),
             name: symbol_short!("daisy"),
             breed,
             born_ledger: 0,
