@@ -596,4 +596,12 @@ mod tests {
             base + (base * multiplier) / PRECISION_100_PERCENT
         );
     }
+
+    #[test]
+    fn zero_feeding_stats_return_the_base_price() {
+        let base = get_cow_base_price_in_stroops(&CowBreed::Simmental);
+        let cow = cow_with_stats(CowBreed::Simmental, CowFeedingStats::default());
+
+        assert_eq!(get_cow_appraisal_price(&cow, base), base);
+    }
 }
